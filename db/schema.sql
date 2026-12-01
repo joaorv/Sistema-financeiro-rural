@@ -49,3 +49,16 @@ CREATE TABLE IF NOT EXISTS movimentocontas_has_classificacao (
   classificacao_idclassificacao     INTEGER NOT NULL REFERENCES classificacao (idclassificacao),
   PRIMARY KEY (movimentocontas_idmovimentocontas, classificacao_idclassificacao)
 );
+
+-- 3ª Etapa (RAG semântico): índice vetorial com os embeddings dos documentos gerados do banco.
+-- O vetor é uma lista JSON de floats (a aplicação também cria esta tabela se ela não existir).
+CREATE TABLE IF NOT EXISTS rag_embeddings (
+  idragembeddings INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  origem          VARCHAR(30)  NOT NULL,   -- movimento | pessoa | classificacao | resumo
+  origem_id       INTEGER      NOT NULL,
+  titulo          VARCHAR(300) NOT NULL,
+  texto           TEXT         NOT NULL,
+  hash            VARCHAR(64)  NOT NULL,   -- sha256(modelo + texto)
+  vetor           TEXT         NOT NULL,
+  UNIQUE (origem, origem_id)
+);

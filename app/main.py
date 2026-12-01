@@ -19,7 +19,7 @@ from app.auth import (
 )
 from app.db.database import init_db
 from app.dependencies import obter_usuario_sessao
-from app.routers import cadastros, lancamento, paginas
+from app.routers import cadastros, consulta, lancamento, paginas
 from app.schemas.invoice import ExtracaoNotaFiscalResponse
 from app.services.erros import RegraNegocioError
 from app.services.gemini_service import extrair_dados_nota_fiscal_stream
@@ -75,9 +75,10 @@ templates_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 templates = Jinja2Templates(directory=str(templates_dir))
 
-# Cadastros (CRUD), análise/lançamento da nota e páginas HTML dos cadastros
+# Cadastros (CRUD), análise/lançamento da nota, consulta RAG e páginas HTML
 app.include_router(cadastros.router)
 app.include_router(lancamento.router)
+app.include_router(consulta.router)
 app.include_router(paginas.router)
 
 

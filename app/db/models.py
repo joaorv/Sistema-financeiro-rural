@@ -11,7 +11,7 @@ from datetime import date
 from decimal import Decimal
 from typing import List, Optional
 
-from sqlalchemy import Column, Date, ForeignKey, Integer, Numeric, String, Table
+from sqlalchemy import Column, Date, ForeignKey, Integer, Numeric, String, Table, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
@@ -95,3 +95,21 @@ class ParcelaContas(Base):
     )
 
     movimento: Mapped[MovimentoContas] = relationship(back_populates="parcelas")
+
+
+class RagEmbedding(Base):
+    """
+    Índice vetorial do RAG semântico (3ª etapa): um embedding por documento gerado do banco.
+    O vetor é guardado como JSON (lista de floats normalizada), compatível com SQLite e PostgreSQL.
+    `hash` identifica o texto + modelo que gerou o vetor; se o registro mudar, ele é reindexado.
+    """
+    __tablename__ = "rag_embeddings"
+    __table_args__ = (UniqueConstraint("origem", "origem_id"),)
+
+    id: Mapped[int] = mapped_column("idragembeddings", Integer, primary_key=True)
+    origem: Mapped[str] = mapped_column("origem", String(30))  # movimento | pessoa | classificacao | resumo
+    origem_id: Mapped[int] = mapped_column("origem_id", Integer)
+    titulo: Mapped[str] = mapped_column("titulo", String(300))
+    texto: Mapped[str] = mapped_column("texto", Text)
+    hash: Mapped[str] = mapped_column("hash", String(64))
+    vetor: Mapped[str] = mapped_column("vetor", Text)

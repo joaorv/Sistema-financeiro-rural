@@ -67,3 +67,9 @@ def contas_novo(request: Request, tipo: Optional[str] = None):
 @router.get("/contas/{id_}/editar")
 def contas_editar(request: Request, id_: int):
     return _render(request, "contas/form.html", "contas", registro_id=id_, tipo="")
+
+
+# --- Consulta com RAG (3ª etapa) ---
+@router.get("/consulta")
+def consulta(request: Request):
+    return _render(request, "consulta.html", "consulta")

@@ -34,10 +34,13 @@ def get_db() -> Generator[Session, None, None]:
 def init_db() -> None:
     """
     Cria as tabelas que ainda não existem (não altera tabelas existentes).
-    Só roda no SQLite local; no PostgreSQL (Neon) o banco é criado por db/schema.sql.
+    No PostgreSQL (Neon) o banco é criado por db/schema.sql; aqui só garante a tabela do RAG.
     """
-    if not _url.startswith("sqlite"):
-        return
     from app.db import models  # noqa: F401  (registra os models no metadata)
+
+    if not _url.startswith("sqlite"):
+        # Exceção: a tabela auxiliar do índice do RAG (3ª etapa) é criada se ainda não existir
+        models.RagEmbedding.__table__.create(bind=engine, checkfirst=True)
+        return
 
     Base.metadata.create_all(bind=engine)

@@ -166,6 +166,50 @@ Tabelas: `pessoas`, `classificacao`, `movimentocontas`, `parcelascontas` e `movi
 
 ---
 
+## 🤖 3ª Etapa: Consulta com RAG (Agente Inteligente)
+
+Menu **Consulta IA (RAG)** (`/consulta`): o usuário digita uma pergunta em linguagem natural sobre o banco de dados e recebe uma resposta elaborada pelo **Gemini**, fundamentada nos registros recuperados do banco (*Retrieval-Augmented Generation*).
+
+```
+Pergunta ──► RECUPERAÇÃO (Simples ou Semântica) ──► top-k documentos do banco ──► GEMINI ──► resposta elaborada
+```
+
+A tela tem três modos: **Simples**, **Semântica** e **Comparar** (executa os dois lado a lado com a mesma pergunta). Cada resposta mostra o modelo usado, os tempos de busca/geração e os **documentos recuperados** (com score) que foram enviados como contexto ao LLM.
+
+### Documentos gerados do banco (`app/services/rag/documentos.py`)
+Cada registro **ATIVO** vira um texto em linguagem natural, usado pelos dois modos:
+- **Conta** (movimento): tipo, nº da NF, emissão (com o mês por extenso), fornecedor/cliente e CNPJ, faturado, classificações, descrição, valor total, pago, saldo e parcelas.
+- **Pessoa** e **Classificação**, com seus totais de contas.
+- **Resumos**: geral, totais/ranking por classificação, por fornecedor/cliente, por faturado, por mês e parcelas em aberto por vencimento (para perguntas de soma, ranking e vencimentos).
+
+### RAG Simples (`rag_simples.py`) — busca por palavras-chave
+1. Extrai as palavras-chave da pergunta: minúsculas, sem acentos, sem *stopwords*, plural → singular; números (NF, CNPJ) como dígitos.
+2. Pontua os documentos com **TF-IDF** (termos raros, como o nome de um fornecedor, pesam mais); resumos ganham bônus em perguntas de total/ranking.
+3. Os *k* melhores vão como contexto para o Gemini.
+
+Limitação: não entende sinônimos (`adubo` ≠ `fertilizante`).
+
+### RAG Semântico (`rag_embeddings.py`) — embeddings
+1. **Indexação**: cada documento é convertido em vetor pelo modelo `gemini-embedding-001` (768 dimensões, `RETRIEVAL_DOCUMENT`) e gravado na tabela **`rag_embeddings`** (vetor em JSON, normalizado).
+2. A indexação é **incremental**: só documentos novos/alterados (hash SHA-256 diferente) são enviados ao Gemini e os que deixaram de existir são removidos. Ela roda automaticamente a cada pergunta semântica e também pelo botão **Atualizar índice**.
+3. **Busca**: a pergunta vira vetor (`RETRIEVAL_QUERY`) e os documentos são ordenados por **similaridade de cosseno**. Encontra por significado: "gastos com adubo" recupera "FERTILIZANTE NPK / INSUMOS AGRÍCOLAS".
+
+A tabela `rag_embeddings` está em `db/schema.sql` e também é criada automaticamente na inicialização se não existir (inclusive no Neon). O modelo de embedding pode ser trocado pela variável `GEMINI_EMBEDDING_MODEL`.
+
+### Geração da resposta (`llm.py`)
+O Gemini recebe a data de hoje, os documentos recuperados e a pergunta, com instruções para responder **somente com base no contexto**, citar NF/fornecedor/valores, formatar em R$ e dizer quando a informação não foi encontrada. Usa a mesma lista de modelos com *fallback* da extração.
+
+### Rotas
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `POST` | `/api/rag/perguntar` | `{ "pergunta": "...", "modo": "simples" \| "semantico", "k": 6 }` → resposta + fontes |
+| `GET` | `/api/rag/status` | Documentos no banco × indexados × pendentes |
+| `POST` | `/api/rag/indexar?forcar=false` | Gera/atualiza os embeddings |
+
+Todas exigem login; a chave do Gemini segue volátil (cabeçalho `X-Gemini-API-Key`, guardada só no `sessionStorage`).
+
+---
+
 ## 🌾 Categorias de Despesas do Agronegócio (LLM)
 
 A inteligência artificial analisa os produtos contidos na nota fiscal e realiza a classificação automática em uma das seguintes categorias contábeis:
@@ -195,6 +239,7 @@ Sistema-financeiro-rural/
 │   ├── routers/
 │   │   ├── cadastros.py       # API REST dos CRUDs (Pessoas, Classificações, Contas)
 │   │   ├── lancamento.py      # /api/analisar e /api/lancar (2ª etapa)
+│   │   ├── consulta.py        # /api/rag/* - consulta com RAG (3ª etapa)
 │   │   └── paginas.py         # Páginas HTML dos cadastros
 │   ├── schemas/
 │   │   ├── invoice.py         # Schemas e validação Pydantic dos dados da NF
@@ -203,7 +248,8 @@ Sistema-financeiro-rural/
 │   ├── services/
 │   │   ├── gemini_service.py  # Extração com Gemini e chave dinâmica em memória RAM
 │   │   ├── conta_service.py   # Regras de contas e parcelas
-│   │   └── lancamento_service.py # Análise da nota e lançamento (tudo ou nada)
+│   │   ├── lancamento_service.py # Análise da nota e lançamento (tudo ou nada)
+│   │   └── rag/               # 3ª etapa: documentos, rag_simples, rag_embeddings, llm
 │   ├── static/
 │   │   ├── css/custom.css     # Estilos complementares
 │   │   └── js/                # app.js (extração/análise), comum.js, crud_lista.js, crud_form.js, contas_form.js
@@ -211,6 +257,7 @@ Sistema-financeiro-rural/
 │   │   ├── base.html          # Layout com menu
 │   │   ├── login.html         # Página de autenticação segura
 │   │   ├── index.html         # Extração, análise no banco e lançamento
+│   │   ├── consulta.html      # Consulta com RAG (simples / semântica / comparar)
 │   │   ├── cadastro_lista.html / cadastro_form.html  # Layouts genéricos do CRUD
 │   │   └── pessoas/ classificacoes/ contas/          # Telas de cada cadastro
 │   ├── auth.py                # Assinatura de sessão HMAC-SHA256 e Rate Limiting

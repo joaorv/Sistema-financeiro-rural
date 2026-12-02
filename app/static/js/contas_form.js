@@ -30,11 +30,11 @@
     const marcados = new Set(selecionados.classificacoes || []);
     $('lista-classificacoes').innerHTML = classificacoes.length
       ? classificacoes.map(c => `
-          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer rounded-lg px-2 py-1.5 hover:bg-white transition">
             <input type="checkbox" value="${c.id}" ${marcados.has(c.id) ? 'checked' : ''} class="accent-emerald-600">
             ${Comum.escapar(c.descricao)}
           </label>`).join('')
-      : `<p class="text-xs text-slate-400">Nenhuma classificação ativa. <a href="/classificacoes/novo?tipo=${CLASSIFICACAO_POR_TIPO[tipo]}" class="text-blue-600 underline">Cadastrar</a></p>`;
+      : `<p class="text-xs text-slate-400">Nenhuma classificação ativa. <a href="/classificacoes/novo?tipo=${CLASSIFICACAO_POR_TIPO[tipo]}" class="text-emerald-700 font-semibold underline">Cadastrar</a></p>`;
 
     if (!pessoas.length) {
       Comum.alerta(`Nenhum ${PESSOA_POR_TIPO[tipo].toLowerCase()} ativo cadastrado. Cadastre-o em Pessoas antes de registrar a conta.`, 'erro');
@@ -48,10 +48,10 @@
     tr.dataset.id = p.id || '';
     tr.innerHTML = `
       <td class="px-3 py-1.5 font-semibold text-slate-600 identificacao"></td>
-      <td class="px-3 py-1.5"><input type="date" class="venc px-2 py-1 border border-slate-200 rounded bg-white" value="${p.data_vencimento || ''}"></td>
-      <td class="px-3 py-1.5"><input type="number" step="0.01" min="0.01" class="valor w-32 px-2 py-1 border border-slate-200 rounded bg-white" value="${p.valor_parcela ?? ''}"></td>
-      <td class="px-3 py-1.5"><input type="number" step="0.01" min="0" class="pago w-32 px-2 py-1 border border-slate-200 rounded bg-white" value="${p.valor_pago ?? 0}"></td>
-      <td class="px-3 py-1.5 text-right"><button type="button" class="remover text-slate-400 hover:text-red-600" title="Remover parcela"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>`;
+      <td class="px-3 py-1.5"><input type="date" class="venc px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600" value="${p.data_vencimento || ''}"></td>
+      <td class="px-3 py-1.5"><input type="number" step="0.01" min="0.01" class="valor w-32 px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600" value="${p.valor_parcela ?? ''}"></td>
+      <td class="px-3 py-1.5"><input type="number" step="0.01" min="0" class="pago w-32 px-2.5 py-1.5 border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600" value="${p.valor_pago ?? 0}"></td>
+      <td class="px-3 py-1.5 text-right"><button type="button" class="remover p-1 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition" title="Remover parcela"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>`;
     $('corpo-parcelas').appendChild(tr);
     atualizarResumo();
     if (window.lucide) lucide.createIcons();

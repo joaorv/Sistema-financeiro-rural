@@ -4,35 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Acesso - Sistema Financeiro Rural</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Lucide Icons CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- CSS Customizado -->
-  <link rel="stylesheet" href="/static/css/custom.css">
+  <meta name="theme-color" content="#064e3b">
+  <!-- CSS pré-compilado (Tailwind) + estilos complementares -->
+  <link rel="stylesheet" href="/static/css/app.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/css/custom.css?v={{ asset_version }}">
+  <!-- Ícones Lucide (somente os usados no sistema, servidos localmente) -->
+  <script src="/static/js/vendor/lucide.min.js?v={{ asset_version }}"></script>
 </head>
-<body class="bg-[#f8fafc] text-slate-800 min-h-screen flex flex-col justify-center items-center px-4 py-12 font-sans antialiased">
+<body class="min-h-screen font-sans antialiased text-slate-800 bg-slate-50 lg:grid lg:grid-cols-2">
 
+  <!-- Painel de apresentação (telas grandes) -->
+  <aside class="hidden lg:flex relative overflow-hidden flex-col justify-between p-12 bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-700 text-white">
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500/20 blur-3xl"></div>
+    <div class="absolute -bottom-32 -left-20 w-96 h-96 rounded-full bg-lime-400/10 blur-3xl"></div>
+
+    <div class="relative flex items-center gap-3">
+      <span class="w-11 h-11 rounded-2xl bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-950/40">
+        <i data-lucide="sprout" class="w-6 h-6"></i>
+      </span>
+      <span class="text-lg font-bold tracking-tight">Sistema Rural</span>
+    </div>
+
+    <div class="relative space-y-6 max-w-md">
+      <h2 class="text-4xl font-bold leading-tight tracking-tight">Gestão financeira do campo, com inteligência.</h2>
+      <ul class="space-y-3 text-sm text-emerald-100/90">
+        <li class="flex items-center gap-3"><span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center"><i data-lucide="file-search" class="w-4 h-4"></i></span>Extração automática de notas fiscais com IA</li>
+        <li class="flex items-center gap-3"><span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center"><i data-lucide="wallet" class="w-4 h-4"></i></span>Contas a pagar e a receber organizadas</li>
+        <li class="flex items-center gap-3"><span class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></span>Consultas em linguagem natural (RAG)</li>
+      </ul>
+    </div>
+
+    <p class="relative text-xs text-emerald-200/60">Módulo de Processamento Inteligente de Notas Fiscais</p>
+  </aside>
+
+  <!-- Formulário -->
+  <div class="min-h-screen flex flex-col justify-center items-center px-4 py-12">
   <div class="w-full max-w-md space-y-6">
 
     <!-- Logotipo e Cabeçalho -->
     <div class="text-center space-y-2">
-      <div class="inline-flex items-center justify-center w-14 h-14 bg-emerald-600 text-white rounded-2xl shadow-md shadow-emerald-500/20 mb-1">
+      <div class="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-emerald-500 to-emerald-700 text-white rounded-2xl shadow-lg shadow-emerald-600/25 mb-1 lg:hidden">
         <i data-lucide="sprout" class="w-7 h-7"></i>
       </div>
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Gestão Contas Rural</h1>
-      <p class="text-xs text-slate-500">Módulo de Processamento Inteligente de Notas Fiscais</p>
+      <p class="text-sm text-slate-500">Módulo de Processamento Inteligente de Notas Fiscais</p>
     </div>
 
     <!-- Card de Login -->
-    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-7 sm:p-8 space-y-5">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xl shadow-slate-200/60 p-7 sm:p-8 space-y-5">
       <div>
-        <h2 class="text-base font-bold text-slate-900">Entrar no Sistema</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Informe suas credenciais para acessar o serviço</p>
+        <h2 class="text-lg font-bold text-slate-900">Entrar no Sistema</h2>
+        <p class="text-sm text-slate-500 mt-0.5">Informe suas credenciais para acessar o serviço</p>
       </div>
 
       <!-- Alerta de Erro -->
-      <div id="login-error" class="hidden bg-red-50 border-l-4 border-red-500 p-3.5 rounded-r-xl text-xs text-red-700 flex items-start gap-2.5">
+      <div id="login-error" class="hidden bg-red-50 border border-red-200 p-3.5 rounded-xl text-sm text-red-700 flex items-start gap-2.5" role="alert">
         <i data-lucide="alert-circle" class="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0"></i>
         <span id="login-error-msg">Usuário ou senha incorretos.</span>
       </div>
@@ -52,7 +78,7 @@
               required 
               autocomplete="username"
               placeholder="Digite seu usuário"
-              class="w-full pl-10 pr-3.5 py-2.5 text-xs bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+              class="w-full pl-10 pr-3.5 py-3 text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600 transition"
             >
           </div>
         </div>
@@ -71,13 +97,14 @@
               required 
               autocomplete="current-password"
               placeholder="Digite sua senha"
-              class="w-full pl-10 pr-10 py-2.5 text-xs bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600 transition"
+              class="w-full pl-10 pr-10 py-3 text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600 transition"
             >
             <button 
               type="button" 
               id="toggle-senha" 
               class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none transition"
               title="Exibir/Ocultar Senha"
+              aria-label="Exibir ou ocultar senha"
             >
               <i data-lucide="eye" id="icon-eye" class="w-4 h-4"></i>
             </button>
@@ -88,7 +115,7 @@
         <button 
           type="submit" 
           id="btn-entrar" 
-          class="w-full mt-2 bg-[#0a0f1d] hover:bg-slate-800 active:bg-black text-white text-xs font-bold uppercase tracking-wider py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-50"
+          class="w-full mt-2 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white text-xs font-bold uppercase tracking-wider py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-md shadow-emerald-700/20 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/30 disabled:opacity-50"
         >
           <i data-lucide="log-in" class="w-4 h-4"></i>
           <span id="btn-text">ACESSAR O SERVIÇO</span>
@@ -96,12 +123,13 @@
       </form>
 
       <!-- Rodapé do Card -->
-      <div class="pt-2 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-xs text-slate-500">
         <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
         <span>Acesso protegido com autenticação criptográfica</span>
       </div>
     </div>
 
+  </div>
   </div>
 
   <script>

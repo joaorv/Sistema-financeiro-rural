@@ -71,11 +71,11 @@ const Comum = (() => {
     const area = document.getElementById('area-alerta');
     if (!area) return alert(mensagem);
     const cores = tipo === 'sucesso'
-      ? 'bg-emerald-50 border-emerald-500 text-emerald-800'
-      : 'bg-red-50 border-red-500 text-red-800';
+      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      : 'bg-red-50 border-red-200 text-red-800';
     const icone = tipo === 'sucesso' ? 'check-circle' : 'alert-circle';
     area.innerHTML = `
-      <div class="border-l-4 ${cores} p-3.5 rounded-r-xl shadow-sm flex items-start gap-2.5 text-xs font-medium">
+      <div class="border ${cores} p-3.5 rounded-xl shadow-sm flex items-start gap-2.5 text-sm font-medium" role="alert">
         <i data-lucide="${icone}" class="w-4 h-4 mt-0.5 flex-shrink-0"></i>
         <span>${escapar(mensagem)}</span>
       </div>`;

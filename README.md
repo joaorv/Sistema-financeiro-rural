@@ -97,6 +97,14 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
+### Front-end (CSS e ícones)
+O CSS (Tailwind) e os ícones (Lucide) já vão **prontos** em `app/static` — o servidor e o deploy não precisam de Node.
+Só se alterar classes nos templates/JS (ou usar um ícone novo, listado em `tools/lucide-icones.mjs`), gere-os de novo:
+```bash
+npm install
+npm run build   # gera app/static/css/app.css e app/static/js/vendor/lucide.min.js
+```
+
 ### 4. Acessar no Navegador
 - Acesse `http://localhost:8000`
 - Insira as credenciais (`admin` / `rural2026!`)

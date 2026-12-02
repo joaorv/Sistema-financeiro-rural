@@ -21,3 +21,6 @@ temp/
 
 # Banco de dados local (SQLite de desenvolvimento)
 *.db
+
+# Ferramentas de build do front-end
+node_modules/

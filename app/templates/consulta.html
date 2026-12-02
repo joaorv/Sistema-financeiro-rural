@@ -30,19 +30,19 @@
         </div>
         <p class="text-xs text-slate-500">
           A chave fica apenas nesta aba do navegador (sessionStorage) e é enviada somente nas consultas — nunca é gravada no servidor.
-          Gere uma gratuitamente no <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-blue-600 underline">Google AI Studio</a>.
+          Gere uma gratuitamente no <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-emerald-700 font-semibold underline">Google AI Studio</a>.
         </p>
         <div class="flex gap-2">
           <input id="input-chave" type="password" autocomplete="off" placeholder="AIza..."
-                 class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
-          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg">Salvar</button>
+                 class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600">
+          <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-700/20 rounded-lg">Salvar</button>
           <button type="button" id="btn-remover-chave" class="hidden px-3 py-2 text-xs font-semibold text-red-700 border border-red-200 hover:bg-red-50 rounded-lg">Remover</button>
         </div>
       </form>
     </section>
 
     <!-- Pergunta -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4 max-w-3xl mx-auto">
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm shadow-slate-200/50 p-5 sm:p-6 space-y-4 max-w-3xl mx-auto">
       <form id="form-pergunta" class="space-y-4">
         <div>
           <label for="input-pergunta" class="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-2">
@@ -50,7 +50,7 @@
           </label>
           <textarea id="input-pergunta" rows="3" maxlength="500" required
                     placeholder="Ex.: Quanto foi gasto com insumos agrícolas? Quais parcelas vencem este mês?"
-                    class="w-full px-3.5 py-3 text-sm border border-slate-300 rounded-xl resize-y focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"></textarea>
+                    class="w-full px-3.5 py-3 text-sm border border-slate-300 rounded-xl resize-y focus:outline-none focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600"></textarea>
           <div class="flex justify-between text-[11px] text-slate-400 mt-1">
             <span>Ctrl + Enter para enviar</span><span><span id="contador">0</span>/500</span>
           </div>
@@ -69,7 +69,7 @@
             </div>
           </div>
           <button id="btn-perguntar" type="submit"
-                  class="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed rounded-lg shadow-sm transition">
+                  class="flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-md shadow-emerald-700/20 disabled:opacity-60 disabled:cursor-not-allowed rounded-lg shadow-sm transition">
             <i data-lucide="send" class="w-4 h-4"></i> Perguntar
           </button>
         </div>
@@ -112,5 +112,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="/static/js/consulta.js"></script>
+<script src="/static/js/consulta.js?v={{ asset_version }}"></script>
 {% endblock %}

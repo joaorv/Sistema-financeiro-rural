@@ -6,10 +6,12 @@ from fastapi import APIRouter, Request, status
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
+from app.config import settings
 from app.dependencies import obter_usuario_sessao
 
 router = APIRouter(include_in_schema=False)
 templates = Jinja2Templates(directory=str(Path(__file__).resolve().parent.parent / "templates"))
+templates.env.globals["asset_version"] = settings.ASSET_VERSION
 
 
 def _render(request: Request, nome: str, menu: str, **contexto):

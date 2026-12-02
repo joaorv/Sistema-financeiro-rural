@@ -1,0 +1,15 @@
+{
+  "name": "sistema-financeiro-rural-front",
+  "private": true,
+  "description": "Ferramentas de build do front-end (CSS Tailwind e ícones). O deploy usa os arquivos já gerados em app/static.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i app/static/css/tailwind.src.css -o app/static/css/app.css --minify",
+    "build:icones": "esbuild tools/lucide-icones.mjs --bundle --minify --format=iife --legal-comments=eof --outfile=app/static/js/vendor/lucide.min.js",
+    "build": "npm run build:css && npm run build:icones"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "lucide": "1.86.0",
+    "tailwindcss": "^3.4.19"
+  }
+}

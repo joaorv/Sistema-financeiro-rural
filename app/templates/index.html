@@ -28,7 +28,7 @@
   <main class="max-w-3xl mx-auto px-4 pb-12 flex-1 w-full space-y-6">
 
     <!-- Card 1: Upload do PDF -->
-    <section class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-4">
+    <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm shadow-slate-200/50 p-6 sm:p-7 space-y-4">
       
       <!-- Cabeçalho do Card -->
       <div class="flex items-center justify-between text-slate-800 font-semibold text-sm">
@@ -46,7 +46,7 @@
         </label>
         
         <!-- Seletor de Arquivo com Estilo -->
-        <div id="file-picker-box" class="flex items-center gap-3 bg-[#f1f4f9] hover:bg-[#e9eef6] border border-slate-200/70 rounded-xl px-3 py-2 cursor-pointer transition">
+        <div id="file-picker-box" class="flex items-center gap-3 bg-slate-50 hover:bg-emerald-50/50 border border-dashed border-slate-300 hover:border-emerald-400 rounded-xl px-3 py-2 cursor-pointer transition">
           <button type="button" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-700 shadow-xs pointer-events-none whitespace-nowrap">
             Escolher arquivo
           </button>
@@ -56,9 +56,9 @@
       </div>
 
       <!-- Pill do Arquivo Selecionado -->
-      <div id="file-info-container" class="hidden flex items-center justify-between bg-[#edf3fa] border border-[#dbe6f5] rounded-xl px-4 py-2.5 transition">
+      <div id="file-info-container" class="hidden flex items-center justify-between bg-emerald-50/60 border border-emerald-100 rounded-xl px-4 py-2.5 transition">
         <div class="flex items-center space-x-2.5 truncate">
-          <i data-lucide="file-text" class="w-4 h-4 text-blue-600 flex-shrink-0"></i>
+          <i data-lucide="file-text" class="w-4 h-4 text-emerald-600 flex-shrink-0"></i>
           <span id="file-name" class="text-xs font-medium text-slate-800 truncate font-mono">nota_fiscal.pdf</span>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0 ml-3">
@@ -70,7 +70,7 @@
       </div>
 
       <!-- Botão Extrair Dados -->
-      <button id="btn-processar" type="button" class="w-full bg-[#0a0f1d] hover:bg-slate-800 active:bg-black text-white text-xs font-bold uppercase tracking-wider py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition duration-150 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+      <button id="btn-processar" type="button" class="w-full bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white shadow-md shadow-emerald-700/20 text-xs font-bold uppercase tracking-wider py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition duration-150 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
         <i data-lucide="check-circle" class="w-4 h-4"></i>
         <span>EXTRAIR DADOS</span>
       </button>
@@ -78,7 +78,7 @@
     </section>
 
     <!-- Indicador de Carregamento / Processamento com Streaming Real -->
-    <div id="loading-indicator" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-4">
+    <div id="loading-indicator" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm shadow-slate-200/50 p-6 sm:p-7 space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-3">
           <div class="inline-flex items-center justify-center w-10 h-10 bg-emerald-50 text-emerald-700 rounded-xl">
@@ -124,7 +124,7 @@
     </div>
 
     <!-- Card 2: Dados Extraídos (Tabs Visualização Formatada e JSON) -->
-    <section id="results-section" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-5">
+    <section id="results-section" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm shadow-slate-200/50 p-6 sm:p-7 space-y-5">
       
       <!-- Título do Card -->
       <div class="flex items-center justify-between">
@@ -288,7 +288,7 @@
     </section>
 
     <!-- Card 3: Análise no Banco de Dados e Lançamento (2ª Etapa) -->
-    <section id="analise-section" class="hidden bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-5">
+    <section id="analise-section" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm shadow-slate-200/50 p-6 sm:p-7 space-y-5">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
           <i data-lucide="database" class="w-4 h-4 text-slate-700"></i>
@@ -430,5 +430,5 @@
 
 {% block scripts %}
   <!-- Script JS da aplicação -->
-  <script src="/static/js/app.js?v=20261026_stream"></script>
+  <script src="/static/js/app.js?v={{ asset_version }}"></script>
 {% endblock %}

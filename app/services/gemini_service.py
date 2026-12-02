@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import os
 import re
 import time
 from typing import AsyncGenerator, Dict, List, Optional, Any
@@ -18,14 +19,23 @@ from app.schemas.invoice import (
 
 logger = logging.getLogger(__name__)
 
-# Ordem de tentativa: em 503/429/timeout passa para o próximo modelo (flash antes de flash-lite)
-MODELOS = [
-    "gemini-3.8-flash",
-    "gemini-3.5-flash",
+# Ordem de tentativa: prioriza flash-lite (cota/velocidade) e faz fallback em 503/429/timeout
+_MODELOS_PADRAO = [
     "gemini-3.5-flash-lite",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
 ]
+
+
+def _carregar_modelos() -> List[str]:
+    bruto = os.getenv("GEMINI_MODELS", "").strip()
+    if not bruto:
+        return list(_MODELOS_PADRAO)
+    lista = [m.strip() for m in bruto.split(",") if m.strip()]
+    return lista or list(_MODELOS_PADRAO)
+
+
+MODELOS = _carregar_modelos()
 TIMEOUT_MS = 60_000  # limite por tentativa
 PAUSA_503_S = 1.5  # pausa curta antes do próximo modelo quando há pico de demanda (503)
 

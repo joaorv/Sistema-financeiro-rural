@@ -5,6 +5,7 @@ from fastapi import FastAPI, File, UploadFile, HTTPException, Request, Response,
 import json
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel
@@ -62,7 +63,36 @@ async def security_headers_middleware(request: Request, call_next):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     # Proteção XSS básica para browsers legados
     response.headers["X-XSS-Protection"] = "1; mode=block"
+    # Cache dos arquivos estáticos: com ?v=<versão> na URL o navegador reaproveita por 1 ano
+    # (a versão muda sozinha quando o arquivo é alterado); sem versão, 1 hora.
+    if request.url.path.startswith("/static/") and response.status_code == 200:
+        if "v" in request.query_params:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers["Cache-Control"] = "public, max-age=3600"
     return response
+
+
+class GZipExcetoStreaming:
+    """
+    Compacta (gzip) as respostas HTML/JSON/CSS/JS para trafegar menos dados.
+    A rota de extração usa streaming SSE em tempo real e fica de fora para não atrasar os eventos.
+    """
+
+    ROTAS_STREAMING = ("/api/processar-nota",)
+
+    def __init__(self, app):
+        self.app = app
+        self.gzip = GZipMiddleware(app, minimum_size=1000)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("path") not in self.ROTAS_STREAMING:
+            await self.gzip(scope, receive, send)
+        else:
+            await self.app(scope, receive, send)
+
+
+app.add_middleware(GZipExcetoStreaming)
 
 
 # Configuração de arquivos estáticos e templates Jinja2
@@ -74,6 +104,7 @@ templates_dir.mkdir(parents=True, exist_ok=True)
 
 app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 templates = Jinja2Templates(directory=str(templates_dir))
+templates.env.globals["asset_version"] = settings.ASSET_VERSION
 
 # Cadastros (CRUD), análise/lançamento da nota, consulta RAG e páginas HTML
 app.include_router(cadastros.router)

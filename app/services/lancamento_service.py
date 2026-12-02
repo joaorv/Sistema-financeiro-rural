@@ -121,7 +121,6 @@ def lancar_nota(db: Session, nota: ExtracaoNotaFiscalResponse) -> LancamentoResp
         reativados.append(f"Fornecedor (ID {fornecedor.id})")
 
     # 2. FATURADO (opcional: cupons podem não ter destinatário)
-    # 2. FATURADO
     if faturado is None and (nota.faturado.nome_completo or "").strip():
         faturado = pessoas.adicionar(Pessoa(
             tipo="FATURADO",

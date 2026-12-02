@@ -5,7 +5,7 @@ Também concentra o cliente Gemini e a tradução de erros usados pelo RAG semâ
 import logging
 import time
 from datetime import date
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 from google import genai
 from google.genai import errors, types
@@ -77,7 +77,7 @@ def gerar_resposta(api_key: str, pergunta: str, documentos: List[Tuple[Documento
     """Retorna (resposta, modelo usado). Em 503/429/timeout tenta o próximo modelo da lista."""
     client = criar_cliente(api_key)
     prompt = _montar_prompt(pergunta, documentos)
-    ultimo_erro: Optional[Exception] = None
+    tentativas_erro: List[Tuple[str, RagErro]] = []
 
     for modelo in MODELOS:
         config = types.GenerateContentConfig(
@@ -91,16 +91,31 @@ def gerar_resposta(api_key: str, pergunta: str, documentos: List[Tuple[Documento
             resposta = client.models.generate_content(model=modelo, contents=prompt, config=config)
             if resposta and resposta.text:
                 return resposta.text.strip(), modelo
-            ultimo_erro = RuntimeError(f"{modelo}: resposta vazia")
+            erro = RagErro(f"{modelo}: resposta vazia", 502)
+            tentativas_erro.append((modelo, erro))
+            logger.warning("RAG: modelo %s falhou: resposta vazia", modelo)
         except errors.ClientError as e:
             erro = traduzir_erro(e, api_key)
             if erro.status_code == 400:  # chave inválida: não adianta tentar outro modelo
                 raise erro
-            ultimo_erro = e
+            tentativas_erro.append((modelo, erro))
+            logger.warning("RAG: modelo %s falhou: %s", modelo, _redigir_chave(str(e), api_key)[:200])
         except Exception as e:  # 503, timeout, modelo indisponível...
-            ultimo_erro = e
-            if "503" in str(e) or "UNAVAILABLE" in str(e):
+            erro = traduzir_erro(e, api_key)
+            tentativas_erro.append((modelo, erro))
+            if erro.status_code == 503:
                 time.sleep(1)
-        logger.warning("RAG: modelo %s falhou: %s", modelo, _redigir_chave(str(ultimo_erro), api_key)[:200])
+            logger.warning("RAG: modelo %s falhou: %s", modelo, _redigir_chave(str(e), api_key)[:200])
 
-    raise traduzir_erro(ultimo_erro or RuntimeError("sem resposta"), api_key)
+    if not tentativas_erro:
+        raise RagErro("Falha ao consultar o Gemini: nenhum modelo configurado.", 502)
+
+    for codigo_prioritario in (429, 503):
+        for _modelo, err in tentativas_erro:
+            if err.status_code == codigo_prioritario:
+                raise err
+
+    resumo = " ; ".join(f"{m}: {err.mensagem}" for m, err in tentativas_erro)
+    if len(resumo) > 400:
+        resumo = resumo[:397] + "..."
+    raise RagErro(resumo, 502)

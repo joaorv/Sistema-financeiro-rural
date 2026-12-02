@@ -7,38 +7,49 @@
 {% extends "base.html" %}
 
 {% block corpo %}
-<main class="px-4 sm:px-6 py-6 flex-1 w-full space-y-5">
+<main class="px-4 sm:px-8 py-6 flex-1 w-full max-w-[1600px] mx-auto space-y-5">
 
-  <h1 class="text-xl sm:text-2xl font-semibold text-slate-800">{% block entidade_plural %}{% endblock %}</h1>
+  <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900 [&>span]:block [&>span]:mt-0.5 [&>span]:text-sm [&>span]:font-medium [&>span]:text-slate-500">{% block entidade_plural %}{% endblock %}</h1>
+    <a href="{% block rota_novo %}{% endblock %}" class="btn-primario self-start sm:self-auto">
+      <i data-lucide="plus" class="w-4 h-4"></i> {% block texto_novo %}Inserir Novo{% endblock %}
+    </a>
+  </div>
 
   <div id="area-alerta" class="hidden"></div>
 
   <!-- Card de busca -->
-  <section class="bg-white rounded border border-slate-200 shadow-sm">
-    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-xs font-semibold text-blue-600">
+  <section class="card">
+    <div class="card-cabecalho">
+      <i data-lucide="search" class="w-4 h-4 text-emerald-600"></i>
       Buscar {% block entidade_busca %}{% endblock %}
     </div>
-    <div class="p-4 flex flex-col md:flex-row gap-3 md:items-end">
+    <div class="p-4 sm:p-5 flex flex-col md:flex-row gap-3 md:items-end">
       <div class="flex-1">
-        <label for="filtro-busca" class="block text-[11px] font-semibold text-slate-500 mb-1">Pesquisa</label>
-        <input id="filtro-busca" type="text" autocomplete="off"
-               placeholder="{% block placeholder_busca %}Buscar...{% endblock %}"
-               class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500">
+        <label for="filtro-busca" class="rotulo">Pesquisa</label>
+        <div class="relative">
+          <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input id="filtro-busca" type="text" autocomplete="off"
+                 placeholder="{% block placeholder_busca %}Buscar...{% endblock %}"
+                 class="campo pl-9">
+        </div>
       </div>
       {% block filtro_tipo %}{% endblock %}
       <div>
-        <label for="filtro-status" class="block text-[11px] font-semibold text-slate-500 mb-1">Situação</label>
-        <select id="filtro-status" class="px-3 py-2 text-xs bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+        <label for="filtro-status" class="rotulo">Situação</label>
+        <select id="filtro-status" class="campo">
           <option value="ATIVO">Ativos</option>
           <option value="INATIVO">Inativos</option>
           <option value="TODOS">Ativos e inativos</option>
         </select>
       </div>
       <div class="flex gap-2">
-        <button id="btn-buscar" type="button" class="w-16 py-1.5 text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded inline-flex flex-col items-center gap-0.5 shadow-sm">
+        <button id="btn-buscar" type="button" class="btn-primario">
           <i data-lucide="search" class="w-4 h-4"></i> Buscar
         </button>
-        <button id="btn-todos" type="button" class="w-16 py-1.5 text-[11px] font-semibold bg-green-600 hover:bg-green-700 text-white rounded inline-flex flex-col items-center gap-0.5 shadow-sm" title="Carregar todos os registros com os filtros atuais">
+        <button id="btn-todos" type="button" class="btn-secundario" title="Carregar todos os registros com os filtros atuais">
           <i data-lucide="list" class="w-4 h-4"></i> Todos
         </button>
       </div>
@@ -46,24 +57,37 @@
   </section>
 
   <!-- Card da tabela -->
-  <section class="bg-white rounded border border-slate-200 shadow-sm">
-    <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-      <span class="text-xs font-semibold text-blue-600">Lista de {% block entidade_tabela %}{% endblock %}</span>
-      <span id="contador-registros" class="text-[11px] text-slate-400"></span>
+  <section class="card overflow-hidden">
+    <div class="card-cabecalho justify-between">
+      <span class="inline-flex items-center gap-2">
+        <i data-lucide="list" class="w-4 h-4 text-emerald-600"></i>
+        Lista de {% block entidade_tabela %}{% endblock %}
+      </span>
+      <span id="contador-registros" class="text-xs font-medium text-slate-500"></span>
     </div>
-    <div class="p-4 overflow-x-auto">
-      <table class="w-full">
+    <div class="overflow-x-auto">
+      <table class="tabela w-full">
         <thead><tr id="tabela-cabecalho"></tr></thead>
         <tbody id="tabela-corpo"></tbody>
       </table>
     </div>
-  </section>
 
-  <div class="text-center">
-    <a href="{% block rota_novo %}{% endblock %}" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded shadow-sm">
-      <i data-lucide="plus" class="w-3.5 h-3.5"></i> {% block texto_novo %}Inserir Novo{% endblock %}
-    </a>
-  </div>
+    <!-- Paginação (preenchida pelo crud_lista.js quando há registros carregados) -->
+    <div id="paginacao" class="hidden flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50/60 text-xs text-slate-600">
+      <label class="inline-flex items-center gap-2">
+        Mostrar
+        <select id="por-pagina" class="campo !w-auto !py-1.5 !text-xs">
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        por página
+      </label>
+      <span id="paginacao-info" class="text-slate-500"></span>
+      <nav id="paginacao-botoes" class="inline-flex items-center gap-1" aria-label="Paginação"></nav>
+    </div>
+  </section>
 </main>
 {% endblock %}
 
@@ -71,5 +95,5 @@
 <script>
 {% block config_js %}{% endblock %}
 </script>
-<script src="/static/js/crud_lista.js"></script>
+<script src="/static/js/crud_lista.js?v={{ asset_version }}"></script>
 {% endblock %}
